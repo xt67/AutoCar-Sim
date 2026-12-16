@@ -1,8 +1,8 @@
 <h1 align="center">AutoCar-Sim</h1>
-<p align="center"><strong>CARLA · Behavioral cloning · CNN · Streamlit</strong></p>
-<p align="center"><a href="https://xt67-autocar-sim.streamlit.app/"><b>Explore the dashboard ↗</b></a></p>
+<p align="center"><strong>CARLA · Behavioral cloning · 3D CNN · Vercel Dashboard</strong></p>
+<p align="center"><a href="https://autocar-sim.vercel.app"><b>Explore the 3D dashboard ↗</b></a></p>
 
-See how a convolutional network learns steering from CARLA driving demonstrations. Compare training curves and inspect recorded experiments in the browser.
+See how a convolutional network learns steering from CARLA driving demonstrations. Watch camera frames flow through the interactive 3D CNN pipeline, explore 3D CARLA runs, and inspect training curves in the [Vercel dashboard](https://autocar-sim.vercel.app).
 
 ![Driving experiment dashboard](docs/images/screenshot_dashboard.png)
 
@@ -22,6 +22,14 @@ The hosted dashboard displays saved runs. Legacy runs without a saved test split
 The dashboard runs independently of the simulator. Collecting new drives requires a running CARLA instance and a matching Python client.
 
 ## Run locally
+
+Serve the 3D web dashboard locally (`web/`):
+
+```sh
+python -m http.server 8080 --directory web
+```
+
+Or run the legacy local Streamlit dashboard and Python pipeline:
 
 ```sh
 python -m pip install -r requirements.txt
