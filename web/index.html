@@ -1,1 +1,423 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AutoCar-Sim — Driving Research Lab</title><link rel="stylesheet" href="style.css"><body><header><a class="brand" href="/">↗ AutoCar-Sim</a><nav><a href="#experiments">Experiments</a><a href="https://github.com/xt67/AutoCar-Sim">GitHub ↗</a></nav></header><main><p class="eyebrow">BEHAVIORAL CLONING / CARLA 0.9.16</p><div class="hero"><div><h1>From pixels<br>to <em>steering.</em></h1><p>A research dashboard for camera-based autonomous driving.<br>Explore the experiments. Inspect the evidence.</p></div><div class="stamp">06<span>RECORDED VALIDATION RUNS</span></div></div><section class="grid"><article class="media"><img src="https://raw.githubusercontent.com/xt67/AutoCar-Sim/main/docs/images/demo.gif" alt="Recorded CARLA driving demonstration" loading="lazy"><p class="small">Recorded project demonstration · This website does not run the CARLA simulator.</p><a class="button" href="https://github.com/xt67/AutoCar-Sim/blob/main/docs/videos/demo.mp4">Open project video ↗</a></article><aside><article class="feature"><p class="eyebrow">CLOSED-LOOP VALIDATION</p><strong>3 / 3</strong><h2>baseline runs without collision flags</h2><p>300 frames per run, no traffic. The augmented checkpoint recorded collision flags in all three runs.</p><p class="small">11 November 2026 · Short simulation runs do not establish real-world readiness.</p></article><article><h2>Prediction ≠ driving</h2><p>Lower offline loss does not guarantee better driving. Compare both experiments below against their closed-loop results.</p></article></aside></section><section id="experiments"><div class="heading"><div><p class="eyebrow">EXPERIMENT EXPLORER</p><h2>Training & validation</h2></div><label>Experiment <select id="experiment"><option value="baseline">Baseline</option><option value="augmented">Augmented</option></select></label></div><p id="status" role="status">Loading recorded metrics…</p><div class="notice">Legacy checkpoints: no saved held-out split manifest. Offline metrics are not independently verified test-set evidence.</div><div class="kpis" id="kpis"></div><div class="grid"><article><h2>Loss across epochs</h2><p class="small">Mean squared error · lower is better</p><svg id="loss" viewBox="0 0 620 290" role="img" aria-label="Training and validation loss by epoch"></svg><p class="legend"><span>● Training</span> · <b>● Validation</b></p></article><article><h2>Mean absolute error</h2><p class="small">Steering prediction error · lower is better</p><svg id="mae" viewBox="0 0 620 290" role="img" aria-label="Training and validation MAE by epoch"></svg><p class="legend"><span>● Training</span> · <b>● Validation</b></p></article></div></section><article><div class="heading"><div><p class="eyebrow">MEASURED IN CARLA</p><h2>Driving runs</h2></div><a class="button" href="runs.json" download>Raw validation JSON ↓</a></div><div class="table-wrap"><table><thead><tr><th>Seed</th><th>Frames</th><th>Avg. speed</th><th>Distance</th><th>Collision-flagged frames</th><th>Lane flags</th></tr></thead><tbody id="rows"></tbody></table></div><p class="small">Collision counts refer to flagged frames, not distinct collision events. All runs have zero traffic and last approximately 15 seconds.</p></article><details><summary>What runs here, and what runs locally?</summary><p>This Vercel site presents the repository's recorded training history and CARLA validation. It performs no model training or autonomous driving inference. CARLA, TensorFlow model training, manual data collection and the full Streamlit dashboard remain in the Python project.</p><p><a href="https://github.com/xt67/AutoCar-Sim/blob/main/PROJECT_REVIEW.md">Read the validation review ↗</a> · <a href="https://github.com/xt67/AutoCar-Sim#readme">Run the full project ↗</a></p></details><footer>Rayan Rahman / Projects for Resume <span>Research results · Recorded simulation</span></footer></main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoCar-Sim · 3D Autonomous Driving Research Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>AutoCar-Sim</span>
+        <span class="badge-pill">VERCEL 3D LAB</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#cnn-3d">3D Neural Network</a>
+        <a href="#carla-3d">3D CARLA &amp; DQN</a>
+        <a href="#analytics">Charts &amp; Runs</a>
+        <a href="#dataset">Dataset &amp; Media</a>
+        <a class="nav-gh" href="https://github.com/xt67/AutoCar-Sim" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero Section -->
+    <section class="hero-card">
+      <div class="hero-copy">
+        <p class="eyebrow">BEHAVIORAL CLONING · CARLA 0.9.16 · END-TO-END STEERING CNN</p>
+        <h1>From camera pixels to <em>3D steering control.</em></h1>
+        <p class="lead">
+          Interactive 3D visualization dashboard for the <strong>AutoCar-Sim</strong> behavioral cloning pipeline.
+          Inspect how cropped road frames flow through the convolutional neural network, explore 3D CARLA
+          closed-loop runs, and compare offline error against real driving safety.
+        </p>
+        <div class="hero-tags">
+          <span class="tag">Core Python / CARLA pipeline preserved unchanged</span>
+          <span class="tag">6 recorded CARLA 0.9.16 runs (Town10HD_Opt)</span>
+          <span class="tag">300 collected telemetry frames</span>
+        </div>
+      </div>
+
+      <div class="hero-insight">
+        <div class="insight-head">
+          <span class="eyebrow">CORE FINDING · CLOSED-LOOP VALIDATION</span>
+          <span class="status-chip status-pass">Baseline 3 / 3 Clean</span>
+        </div>
+        <h2>Prediction ≠ Driving</h2>
+        <p>
+          Lower offline loss does not guarantee safer closed-loop driving. The <strong>Augmented</strong> model achieved
+          4× lower test MAE (<code>0.0262</code> vs <code>0.1048</code>), yet recorded collision flags in all 3 live CARLA runs.
+          The <strong>Baseline</strong> model completed all 3 runs with <strong>0 collisions</strong>.
+        </p>
+        <div class="mini-compare">
+          <div class="mini-stat">
+            <span>Baseline Avg Distance</span>
+            <strong class="accent-cyan">93.0 m</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Augmented Avg Distance</span>
+            <strong class="accent-amber">36.5 m</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Baseline Collisions</span>
+            <strong class="accent-green">0 / 3 runs</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Augmented Collisions</span>
+            <strong class="accent-red">130–183 flags</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: 3D Neural Network (CNN Image Input Pipeline) -->
+    <section id="cnn-3d" class="panel">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">INTERACTIVE 3D NEURAL NETWORK · SRC/MODEL.PY &amp; SRC/PREPROCESS.PY</p>
+          <h2>CNN Forward-Pass Visualizer — Image Input Moving Through Layers</h2>
+          <p class="sub">
+            Watch a real collected camera image pass through sky/hood cropping (<code>640×480 → 66×200×3</code>),
+            3D convolutional feature maps, dense layers, and into the steering wheel output. Drag to orbit, scroll to zoom, or click any 3D layer.
+          </p>
+        </div>
+        <div class="control-cluster">
+          <label class="ctrl-field">
+            <span>Architecture</span>
+            <select id="cnn-arch">
+              <option value="nvidia">NVIDIA End-to-End (src/model.py · 252k params)</option>
+              <option value="light">Light CNN (Logged Runs · 843k params)</option>
+            </select>
+          </label>
+          <label class="ctrl-field">
+            <span>Camera Input Frame</span>
+            <select id="cnn-frame">
+              <option value="0">Frame #000000 (steer -0.0176)</option>
+              <option value="1">Frame #000001 (steer -0.4228)</option>
+              <option value="2">Frame #000002 (steer -0.2036)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Playback & Camera Controls -->
+      <div class="toolbar">
+        <div class="btn-group">
+          <button id="cnn-play" class="btn btn-primary" type="button">⏸ Pause Flow</button>
+          <button id="cnn-step" class="btn" type="button">⏭ Next Layer</button>
+          <button id="cnn-reset-cam" class="btn" type="button">⟲ Reset View</button>
+        </div>
+        <div class="speed-group">
+          <span>Flow Speed</span>
+          <button class="btn btn-sm speed-btn" data-speed="0.5" type="button">0.5×</button>
+          <button class="btn btn-sm speed-btn active" data-speed="1" type="button">1×</button>
+          <button class="btn btn-sm speed-btn" data-speed="2" type="button">2×</button>
+        </div>
+        <div class="active-stage-pill">
+          <span class="pulse-dot"></span>
+          <span id="cnn-active-stage-label">Stage: Input (66×200×3)</span>
+        </div>
+      </div>
+
+      <!-- 3D Viewport + Layer Inspector -->
+      <div class="cnn-workspace">
+        <div class="canvas-shell">
+          <div id="cnn-canvas-wrap" class="three-wrap" aria-label="3D Convolutional Neural Network Visualization"></div>
+          <div class="canvas-legend">
+            <span><i class="swatch" style="background:#38bdf8"></i> Input / Preprocess</span>
+            <span><i class="swatch" style="background:#fb923c"></i> Conv2D Feature Maps</span>
+            <span><i class="swatch" style="background:#a78bfa"></i> Flatten</span>
+            <span><i class="swatch" style="background:#34d399"></i> Dense Layers</span>
+            <span><i class="swatch" style="background:#f87171"></i> Steering Output</span>
+          </div>
+          <div id="cnn-layer-chips" class="layer-chips" role="tablist" aria-label="Network Layers"></div>
+        </div>
+
+        <aside class="inspector-card">
+          <div class="inspector-head">
+            <span class="eyebrow">LAYER INSPECTOR</span>
+            <span id="insp-badge" class="badge-pill">INPUT</span>
+          </div>
+          <h3 id="insp-title">Input Image (RGB)</h3>
+          <p id="insp-desc" class="insp-desc">
+            Cropped &amp; resized front camera frame normalized to [-1, 1] per src/preprocess.py.
+          </p>
+          <dl class="spec-list">
+            <div><dt>Output Tensor</dt><dd id="insp-shape">66 × 200 × 3</dd></div>
+            <div><dt>Operation</dt><dd id="insp-op">Crop (35% top, 12% bottom) + Resize</dd></div>
+            <div><dt>Activation</dt><dd id="insp-act">Normalized [-1, 1]</dd></div>
+            <div><dt>Parameters</dt><dd id="insp-params">0</dd></div>
+            <div><dt>Total Model Params</dt><dd id="insp-total">252,219</dd></div>
+          </dl>
+
+          <div class="steering-gauge-box">
+            <div class="gauge-header">
+              <span>Target Frame Steering</span>
+              <strong id="gauge-val">-0.0176</strong>
+            </div>
+            <div class="steer-bar-track">
+              <div class="steer-bar-center"></div>
+              <div id="steer-bar-fill" class="steer-bar-fill"></div>
+            </div>
+            <div class="steer-scale">
+              <span>-1.0 Left</span>
+              <span>0.0 Straight</span>
+              <span>+1.0 Right</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 2D Pixel -> Feature Map Pipeline Strip -->
+      <div class="pipeline-strip">
+        <div class="pipe-step">
+          <div class="pipe-title">1. Raw Camera (640×480)</div>
+          <canvas id="pipe-raw" width="220" height="140"></canvas>
+          <span class="pipe-caption">Blue box = road ROI kept (y: 35%–88%)</span>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="pipe-title">2. CNN Input (200×66×3)</div>
+          <canvas id="pipe-crop" width="200" height="66"></canvas>
+          <span class="pipe-caption">Sky &amp; hood removed, resized</span>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="pipe-title">3. Conv1 Edge Features</div>
+          <canvas id="pipe-conv1" width="200" height="66"></canvas>
+          <span class="pipe-caption">Vertical &amp; lane boundary response</span>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="pipe-title">4. Deep Spatial Salience</div>
+          <canvas id="pipe-conv3" width="200" height="66"></canvas>
+          <span class="pipe-caption">Compressed lane corridor activation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 3D CARLA Run & DQN Visualizations -->
+    <section id="carla-3d" class="grid-2">
+      <!-- 3D CARLA Closed-Loop Trajectory Scene -->
+      <article class="panel">
+        <div class="panel-header compact">
+          <div>
+            <p class="eyebrow">3D CLOSED-LOOP REPLAY · DOCS/VALIDATION/CARLA-20261111.JSON</p>
+            <h2>3D CARLA Driving Behavior</h2>
+          </div>
+          <label class="ctrl-field">
+            <span>Recorded Run</span>
+            <select id="carla-run-select"></select>
+          </label>
+        </div>
+
+        <div class="toolbar slim">
+          <button id="carla-play" class="btn btn-sm btn-primary" type="button">⏸ Pause</button>
+          <button id="carla-reset" class="btn btn-sm" type="button">⟲ Reset Camera</button>
+          <span id="carla-run-badge" class="status-chip status-pass">0 collisions</span>
+        </div>
+
+        <div id="carla-canvas-wrap" class="three-wrap three-wrap-md" aria-label="3D CARLA Driving Replay"></div>
+
+        <div class="carla-hud-grid" id="carla-hud"></div>
+        <p class="footnote">
+          Reconstructed 3D motion profile from recorded aggregate CARLA 0.9.16 metrics (Town10HD_Opt, 300 frames, ~14.95 s, 0 traffic).
+          Baseline travels ~93 m smoothly; Augmented flags 130–183 collision frames and stalls early.
+        </p>
+      </article>
+
+      <!-- 3D DQN Q-Network Steering Landscape -->
+      <article class="panel">
+        <div class="panel-header compact">
+          <div>
+            <p class="eyebrow">REINFORCEMENT LEARNING · SRC/RL_BASELINE.PY</p>
+            <h2>3D DQN Action Q-Values</h2>
+          </div>
+          <button id="dqn-reset" class="btn btn-sm" type="button">⟲ Reset Camera</button>
+        </div>
+
+        <div class="toolbar slim">
+          <span class="sub-inline">9 discrete steering bins from <code>-1.0</code> to <code>+1.0</code></span>
+          <span id="dqn-hover-readout" class="badge-pill">Peak: steer 0.00 · Q = 0.950</span>
+        </div>
+
+        <div id="dqn-canvas-wrap" class="three-wrap three-wrap-md" aria-label="3D DQN Q-Network Action Values"></div>
+
+        <div class="dqn-values-strip" id="dqn-strip"></div>
+        <p class="footnote">
+          Illustrative Q-values matching <code>src/visualize_3d.py</code> and <code>app/dashboard.py</code> to explain the 9-action DQN architecture
+          in <code>src/rl_baseline.py</code> (not outputs from a trained DQN evaluation).
+        </p>
+      </article>
+    </section>
+
+    <!-- Section 3: Clean, Properly Readable Charts & Experiment Analytics -->
+    <section id="analytics" class="panel">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">TRAINING &amp; VALIDATION ANALYTICS · LOGS/ &amp; DOCS/VALIDATION/</p>
+          <h2>Experiment Curves &amp; Closed-Loop Benchmarks</h2>
+          <p class="sub">
+            Compare Baseline vs. Augmented training histories (5 epochs, <code>light</code> CNN) alongside their actual CARLA driving outcomes.
+          </p>
+        </div>
+        <label class="ctrl-field">
+          <span>Highlight Experiment</span>
+          <select id="experiment-select">
+            <option value="both">Compare Both (Baseline vs Augmented)</option>
+            <option value="baseline">Baseline Only</option>
+            <option value="augmented">Augmented Only</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="notice-banner">
+        <strong>Provenance notice:</strong> Legacy checkpoints in <code>logs/</code> have no saved held-out split manifest (<code>splits.json</code>).
+        Offline validation/test metrics are recorded on 45-sample splits; closed-loop CARLA metrics reflect 300-frame zero-traffic runs on <code>Town10HD_Opt</code>.
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <!-- 4 Clean Charts -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Loss Across Epochs (MSE)</h3>
+            <span class="chart-note">Lower is better · Hover for exact values</span>
+          </div>
+          <div class="chart-box"><canvas id="chart-loss"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Mean Absolute Error (MAE)</h3>
+            <span class="chart-note">Steering error across epochs 1–5</span>
+          </div>
+          <div class="chart-box"><canvas id="chart-mae"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Offline Validation vs. Test Error</h3>
+            <span class="chart-note">From logs/*/metrics.json (n = 45)</span>
+          </div>
+          <div class="chart-box"><canvas id="chart-offline-bar"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>CARLA Closed-Loop: Distance vs. Collisions</h3>
+            <span class="chart-note">Seeds 42, 43, 44 (300 frames each)</span>
+          </div>
+          <div class="chart-box"><canvas id="chart-carla-bar"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Full CARLA Runs Table -->
+      <div class="table-section">
+        <div class="table-head">
+          <div>
+            <h3>Recorded CARLA 0.9.16 Validation Runs</h3>
+            <p class="sub">Collision counts refer to flagged frames across a 300-frame (~14.95 s) run, not separate crash events.</p>
+          </div>
+          <a class="btn btn-sm" href="runs.json" download>Download runs.json ↓</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Seed</th>
+                <th>Spawn</th>
+                <th>Frames</th>
+                <th>Avg Speed</th>
+                <th>Max Speed</th>
+                <th>Distance</th>
+                <th>Steer MAD</th>
+                <th>Collisions</th>
+                <th>Lane Flags</th>
+              </tr>
+            </thead>
+            <tbody id="runs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Dataset Telemetry, Scatter Plots & Demo -->
+    <section id="dataset" class="grid-2">
+      <article class="panel">
+        <div class="panel-header compact">
+          <div>
+            <p class="eyebrow">COLLECTED TELEMETRY · DATA/COLLECTED/TELEMETRY.CSV</p>
+            <h2>Steering Angle Distribution (300 Frames)</h2>
+          </div>
+        </div>
+        <div class="chart-box chart-box-sm"><canvas id="chart-steering-hist"></canvas></div>
+        <div class="kpi-mini-row" id="dataset-kpis"></div>
+
+        <div class="pred-plots">
+          <figure>
+            <img src="assets/baseline_pred_vs_gt.png" alt="Baseline prediction vs ground truth scatter plot" loading="lazy">
+            <figcaption>Baseline: Test Pred vs. Ground Truth (MAE 0.1048)</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/augmented_pred_vs_gt.png" alt="Augmented prediction vs ground truth scatter plot" loading="lazy">
+            <figcaption>Augmented: Test Pred vs. Ground Truth (MAE 0.0262)</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header compact">
+          <div>
+            <p class="eyebrow">RECORDED SIMULATOR MEDIA · DOCS/IMAGES/DEMO.GIF</p>
+            <h2>CARLA Simulation Recording</h2>
+          </div>
+          <a class="btn btn-sm" href="https://github.com/xt67/AutoCar-Sim/blob/main/docs/videos/demo.mp4" target="_blank" rel="noopener">Full MP4 ↗</a>
+        </div>
+        <div class="media-frame">
+          <img src="assets/demo.gif" alt="Recorded CARLA autonomous driving demonstration" loading="lazy">
+        </div>
+        <div class="info-box">
+          <h4>What runs on Vercel vs. locally</h4>
+          <p>
+            This Vercel dashboard renders interactive 3D neural network, CARLA trajectory, and telemetry visualizations directly
+            in your browser from the repository's committed logs and sample images. The local CARLA 0.9.16 simulator, TensorFlow
+            training scripts (<code>src/train.py</code>, <code>src/drive.py</code>), and legacy Streamlit app (<code>app/dashboard.py</code>)
+            remain untouched in the Python repository.
+          </p>
+          <div class="link-row">
+            <a href="https://github.com/xt67/AutoCar-Sim/blob/main/PROJECT_REVIEW.md" target="_blank" rel="noopener">Read PROJECT_REVIEW.md ↗</a>
+            <a href="https://github.com/xt67/AutoCar-Sim#readme" target="_blank" rel="noopener">Repository README ↗</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>AutoCar-Sim · Rayan Rahman · Behavioral Cloning Research Dashboard</span>
+      <span>Deployed for Vercel · Core ML &amp; CARLA Python codebase preserved</span>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

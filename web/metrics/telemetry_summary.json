@@ -1,0 +1,139 @@
+{
+  "total_samples": 300,
+  "steering": {
+    "min": -0.4794,
+    "max": 0.4799,
+    "mean": 0.029994,
+    "std": 0.276488,
+    "bins": [
+      -0.5,
+      -0.4375,
+      -0.375,
+      -0.3125,
+      -0.25,
+      -0.1875,
+      -0.125,
+      -0.0625,
+      0.0,
+      0.0625,
+      0.125,
+      0.1875,
+      0.25,
+      0.3125,
+      0.375,
+      0.4375,
+      0.5
+    ],
+    "counts": [
+      11,
+      13,
+      21,
+      21,
+      16,
+      15,
+      19,
+      21,
+      23,
+      19,
+      18,
+      25,
+      18,
+      17,
+      23,
+      20
+    ]
+  },
+  "speed_kmh": {
+    "min": 25.0,
+    "max": 25.0,
+    "mean": 25.0
+  },
+  "collisions": 0,
+  "lane_invasions": 0,
+  "sample_frames": [
+    {
+      "frame": 0,
+      "image": "000000.png",
+      "steering": -0.0176,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 1,
+      "image": "000001.png",
+      "steering": -0.4228,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 2,
+      "image": "000002.png",
+      "steering": -0.2036,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 3,
+      "image": "000003.png",
+      "steering": 0.205,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 4,
+      "image": "000004.png",
+      "steering": -0.0187,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 5,
+      "image": "000005.png",
+      "steering": -0.1368,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 6,
+      "image": "000006.png",
+      "steering": -0.0626,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 7,
+      "image": "000007.png",
+      "steering": -0.1199,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 8,
+      "image": "000008.png",
+      "steering": -0.4741,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 9,
+      "image": "000009.png",
+      "steering": 0.4037,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 10,
+      "image": "000010.png",
+      "steering": -0.0829,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    },
+    {
+      "frame": 11,
+      "image": "000011.png",
+      "steering": 0.2225,
+      "speed_kmh": 25.0,
+      "throttle": 0.5
+    }
+  ]
+}
